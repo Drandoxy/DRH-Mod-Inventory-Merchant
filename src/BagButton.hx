@@ -2,9 +2,12 @@ package mods.inventory_merchant;
 
 import brain.uI.UIButton;
 import facade.DBFacade;
+import openfl.display.Bitmap;
+import openfl.display.BitmapData;
 import openfl.display.DisplayObject;
 import openfl.display.DisplayObjectContainer;
 import openfl.display.MovieClip;
+import openfl.display.PixelSnapping;
 import openfl.display.Sprite;
 import openfl.events.MouseEvent;
 import openfl.filters.GlowFilter;
@@ -19,6 +22,7 @@ class BagButton {
 	public var root(default, null):MovieClip;
 
 	var size:Float;
+	var bagArt:BagArt;
 
 	public function new(facade:DBFacade, parent:DisplayObjectContainer, rect:Rectangle, callback:Void->Void) {
 		size = rect.width;
@@ -74,18 +78,16 @@ class BagButton {
 			facade.menuNavigationController.setFocusedUiObject(button);
 		});
 		root.addEventListener(MouseEvent.MOUSE_OUT, function(_) paint(false));
-		// The game's coin bag, with a soft golden glow.
-		try {
-			var bag = new openfl.display.Bitmap(BagArt.bitmap(), openfl.display.PixelSnapping.AUTO, true);
-			var scale = size * 0.64 / Math.max(BagArt.WIDTH, BagArt.HEIGHT);
+		// The game's coin bag, with a soft golden glow; it appears once it is loaded.
+		bagArt = new BagArt(facade, function(picture:BitmapData) {
+			var bag = new Bitmap(picture, PixelSnapping.AUTO, true);
+			var scale = size * 0.64 / Math.max(picture.width, picture.height);
 			bag.scaleX = bag.scaleY = scale;
-			bag.x = (size - BagArt.WIDTH * scale) / 2;
-			bag.y = (size - BagArt.HEIGHT * scale) / 2;
+			bag.x = (size - picture.width * scale) / 2;
+			bag.y = (size - picture.height * scale) / 2;
 			art.addChild(bag);
 			art.filters = [new GlowFilter(0xFFD534, 0.7, 8, 8, 2, 1)];
-		} catch (error:Dynamic) {
-			ErrorLog.report("Could not draw the coin bag", error);
-		}
+		});
 	}
 
 	public var visible(get, set):Bool;
@@ -97,6 +99,7 @@ class BagButton {
 		return root.visible = value;
 
 	public function dispose():Void {
+		bagArt.dispose();
 		if (root.parent != null)
 			root.parent.removeChild(root);
 		button.destroy();
