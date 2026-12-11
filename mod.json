@@ -2,7 +2,7 @@
   "id": "inventory_merchant",
   "name": "Inventory Merchant",
   "description": "Shows weapon levels and modifiers in storage, and sells many weapons at once with type, rarity and level filters.",
-  "version": "0.1.25",
+  "version": "0.1.27",
   "author": "Drandox",
   "api": "1.5.0",
   "drh": "18-20",
